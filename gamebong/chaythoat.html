@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <title>Mini 3D Game — Collect Coins (Traps)</title>
+  <link rel="icon" type="image/png" href="wgr.jpeg">
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    html,body{height:100%;margin:0;font-family:system-ui, "Segoe UI", Roboto, sans-serif}
+    canvas{display:block}
+    #ui { position: absolute; left: 12px; top: 12px; color: #fff; z-index: 10; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+    #score { font-size: 18px; margin-bottom: 8px; }
+    #healthBar { width: 140px; height: 16px; background: #444; border-radius: 8px; overflow: hidden; margin-bottom: 8px; }
+    #healthFill { height: 100%; width: 100%; background: #e63946; }
+    button { background:#2b8a4a; color:white; border:none; padding:8px 12px; border-radius:8px; cursor:pointer; box-shadow:0 2px 6px rgba(0,0,0,.3); }
+    #hint {position: absolute; right: 12px; top: 12px; color: #fff; opacity: .95; font-family: sans-serif; z-index:10}
+
+    /* overlays */
+    .overlay { position: absolute; left:50%; top:50%; transform:translate(-50%,-50%); color:#fff; z-index:30; text-align:center }
+    #message { display:none; font-size:28px; background: rgba(0,0,0,0.45); padding:16px 20px; border-radius:12px; }
+
+    #menu { position: absolute; left:50%; top:50%; transform:translate(-50%,-50%); color:#fff; z-index:40; text-align:center; background: rgba(13,61,85,0.9); padding:26px; border-radius:12px; }
+    #menu h1{margin:0 0 10px 0;font-size:22px}
+    #menu p{margin:0 0 14px 0}
+    #hudBottom { position: absolute; left: 50%; transform:translateX(-50%); bottom: 12px; color:#fff; z-index:10 }
+    #level { font-size:16px; margin-right:12px }
+    #timer { font-size:16px }
+
+    /* bottom buttons (chơi lại / quay lại) */
+    #bottomButtons {
+      position: absolute;
+      left: 50%;
+      bottom: 16px;
+      transform: translateX(-50%);
+      z-index: 40;
+      text-align: center;
+      display: none;
+    }
+    #bottomButtons button {
+      margin: 6px;
+      font-size: 16px;
+      padding: 8px 14px;
+      background:#2b8a4a;
+      color:white;
+      border:none;
+      border-radius:8px;
+      cursor:pointer;
+      box-shadow:0 2px 6px rgba(0,0,0,.3);
+    }
+
+    /* popup powerup */
+    #popup { display:none; position: fixed; bottom: 20px; right: 20px; background: #fff; border-radius: 10px; padding: 12px; max-width: 260px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); z-index: 20; color:#000 }
+    #popup h3{margin:0 0 6px 0;font-size:15px}
+
+    @media (max-width:640px){ #menu{width:90%} #ui{left:8px;top:8px} #hint{right:8px;top:8px} }
+  </style>
+</head>
+<body>
+  <div id="ui">
+    <div id="score">Điểm: 0</div>
+    <div id="healthBar"><div id="healthFill"></div></div>
+    <div style="margin-bottom:8px">
+      <button id="resetBtn">Reset</button>&nbsp;
+      <button id="muteBtn">Tắt âm</button>
+    </div>
+  </div>
+  <div id="hint">WASD / ←↑→↓ di chuyển • Space: Dash • P: Tạm dừng</div>
+
+  <div id="hudBottom"><span id="level">Level: 1</span><span id="timer">Time: 60</span></div>
+
+  <div id="message" class="overlay"></div>
+
+  <div id="menu">
+    <h1>Chạy thoát khỏi Waguri</h1>
+    <pre>
+Thu thập tiền xu và tránh bẫy,bẫy là mấy cái màu đỏ
+Tránh Waguri, nếu bị cô ấy bắt,bạn sẽ chết vì say đắm
+Sử dụng phím WASD hoặc mũi tên để di chuyển
+Nhấn Space để Dash 
+Nhấn P để tạm dừng trò chơi
+Chơi càng lâu, càng khó,thua thì phảu CHỊU 
+Block màu đỏ là HP 🔴,Block màu xanh là tăng tốc 🔵
+Mobile: sử dụng bàn phím ảo hoặc kết nối tay cầm
+    </pre>
+    <div style="margin-top:12px">
+      <button id="startBtn">Bắt đầu</button>
+      <button id="showScoresBtn">Bảng điểm</button>
+    </div>
+    <div id="scoresList" style="display:none;margin-top:12px;text-align:left;background:rgba(255,255,255,0.06);padding:8px;border-radius:8px"></div>
+  </div>
+
+  <div id="popup"><h3 id="popupTitle"></h3><div id="popupBody"></div><button id="popupClose">Đóng</button></div>
+
+  <!-- bottom buttons (moved) -->
+  <div id="bottomButtons">
+    <button id="playAgainBtn">Chơi lại</button>
+    <button id="backBtn">Quay lại trang web</button>
+  </div>
+
+  <!-- Three.js -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"></script>
+
+  <script>
+  // =================== SOUND SETUP ===================
+const sounds = {
+  bg: new Audio(".mp3"),
+  coin: new Audio("nya.mp3"),
+  coin: new Audio("nya.mp3"),
+  coin: new Audio("nya.mp3"),
+  dash: new Audio("dash.mp3"),
+  hit: new Audio("hit.mp3"),
+  lose: new Audio("sad.mp3"),
+  win: new Audio("winlaugh.mp3"),
+  levelup: new Audio("nextlevel.mp3")  // <<< thêm file level up ở đây
+};
+
+  sounds.bg.loop = true;
+  let muted = false;
+  function playSound(name){ if (muted) return; const s = sounds[name]; if (!s) return; try { s.currentTime = 0; s.play(); } catch(e){} }
+
+  // =================== SCENE SETUP ===================
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x87ceeb);
+  const camera = new THREE.PerspectiveCamera(60, innerWidth/innerHeight, 0.1, 1000);
+  camera.position.set(0, 8, 12);
+  const renderer = new THREE.WebGLRenderer({antialias:true});
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.shadowMap.enabled = true;
+  document.body.appendChild(renderer.domElement);
+
+  const hemi = new THREE.HemisphereLight(0xffffff, 0x444444, 0.85);
+  hemi.position.set(0, 50, 0); scene.add(hemi);
+  const dir = new THREE.DirectionalLight(0xffffff, 0.9);
+  dir.position.set(-10, 30, 10); dir.castShadow = true;
+  dir.shadow.camera.left = -40; dir.shadow.camera.right = 40; dir.shadow.camera.top = 40; dir.shadow.camera.bottom = -40;
+  scene.add(dir);
+
+  const groundMat = new THREE.MeshStandardMaterial({color:0x6aa84f});
+  const groundGeo = new THREE.PlaneGeometry(400,400);
+  const ground = new THREE.Mesh(groundGeo, groundMat);
+  ground.rotation.x = -Math.PI/2; ground.receiveShadow = true; scene.add(ground);
+
+  // =================== GAME OBJECTS ===================
+  const playerRadius = 0.6;
+  const playerGeo = new THREE.SphereGeometry(playerRadius, 24, 24);
+  const playerMat = new THREE.MeshStandardMaterial({color:0x1f7a3a, roughness:0.6, metalness:0.2});
+  const player = new THREE.Mesh(playerGeo, playerMat); player.castShadow = true; player.position.set(0, playerRadius, 0); scene.add(player);
+
+  let coins = [];
+  let powerUps = [];
+  let monsters = [];
+  let boss = null;
+  const monsterTex = new THREE.TextureLoader().load("https://i.imgur.com/gjtZQfF.jpeg");
+
+  // =================== TRAPS (new) ===================
+  let traps = [];
+
+  function spawnTrees(n=30){
+    for(let i=0;i<n;i++){
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.3,1.5,8), new THREE.MeshStandardMaterial({color:0x8b5a2b}));
+      const crown = new THREE.Mesh(new THREE.SphereGeometry(0.9,12,12), new THREE.MeshStandardMaterial({color:0x2e8b57}));
+      crown.position.y = 1; const tree = new THREE.Group(); tree.add(trunk); tree.add(crown);
+      tree.position.set((Math.random()-0.5)*120,0.75,(Math.random()-0.5)*120); scene.add(tree);
+    }
+  }
+  spawnTrees(30);
+
+  function spawnTraps(n=10, area=40){
+    // clear old traps
+    traps.forEach(t=>scene.remove(t));
+    traps.length = 0;
+
+    const trapGeo = new THREE.CylinderGeometry(0.9, 0.9, 0.08, 20);
+    const trapMat = new THREE.MeshStandardMaterial({color:0xcc2b2b, metalness:0.2, roughness:0.7, emissive:0x220000});
+
+    for(let i=0;i<n;i++){
+      const trap = new THREE.Mesh(trapGeo, trapMat);
+      trap.rotation.x = -Math.PI/2; // flat disc
+      trap.position.set((Math.random()-0.5)*area, 0.04, (Math.random()-0.5)*area);
+      if (trap.position.length() < 3) { i--; continue; }
+      trap.userData = { triggered:false, cooldown: 3000 }; // 3s slow
+      trap.receiveShadow = true;
+      scene.add(trap);
+      traps.push(trap);
+    }
+  }
+
+  const coinGeo = new THREE.CylinderGeometry(0.35,0.35,0.12,20);
+  const coinMat = new THREE.MeshStandardMaterial({color:0xF4D03F, metalness:1, roughness:0.2});
+  function spawnCoins(n=12, area=40){
+    coins.forEach(c=>scene.remove(c)); coins=[];
+    for(let i=0;i<n;i++){
+      const coin = new THREE.Mesh(coinGeo, coinMat); coin.rotation.x = Math.PI/2;
+      coin.position.set((Math.random()-0.5)*area, 0.2, (Math.random()-0.5)*area);
+      if (coin.position.length() < 3) { i--; continue; }
+      coin.userData.collected=false; coin.castShadow=true; scene.add(coin); coins.push(coin);
+    }
+  }
+
+  function spawnMonsters(n=6, area=40){
+    monsters.forEach(m=>scene.remove(m)); monsters=[];
+    for(let i=0;i<n;i++){
+      const mat = new THREE.SpriteMaterial({ map: monsterTex, transparent: true });
+      const sprite = new THREE.Sprite(mat); sprite.scale.set(4,4,1); sprite.position.set((Math.random()-0.5)*area, 1, (Math.random()-0.5)*area);
+      scene.add(sprite); monsters.push(sprite);
+    }
+  }
+
+  function spawnPowerUp(pos, type="heal"){
+    const geo = new THREE.BoxGeometry(0.6,0.6,0.6);
+    const mat = new THREE.MeshStandardMaterial({color: type==="heal"?0xff6b6b:0x3b82f6});
+    const p = new THREE.Mesh(geo, mat); p.position.copy(pos); p.position.y = 0.5; p.userData={type}; scene.add(p); powerUps.push(p);
+  }
+
+  function spawnBoss(area=40){
+    if (boss){ scene.remove(boss); boss=null; }
+    const geo = new THREE.SphereGeometry(2.2, 10, 10);
+    const mat = new THREE.MeshStandardMaterial({color:0x8b1e3f, metalness:0.2, roughness:0.4});
+    boss = new THREE.Mesh(geo,mat); boss.castShadow=true; boss.position.set((Math.random()-0.5)*area,2.2,(Math.random()-0.5)*area); scene.add(boss);
+  }
+
+  // =================== INPUT ===================
+  const keys = { w:0,a:0,s:0,d:0, ArrowUp:0, ArrowLeft:0, ArrowDown:0, ArrowRight:0 };
+  let dashAvailable=true; let paused=false;
+  window.addEventListener('keydown', e => { if (keys.hasOwnProperty(e.key)) keys[e.key]=1; if (e.key===" ") doDash(); if (e.key.toLowerCase()==='p') togglePause(); });
+  window.addEventListener('keyup', e => { if (keys.hasOwnProperty(e.key)) keys[e.key]=0; });
+
+  // =================== UI REFS ===================
+  const scoreEl = document.getElementById('score'); const healthFill = document.getElementById('healthFill');
+  const messageEl = document.getElementById('message'); const playAgainBtn = document.getElementById('playAgainBtn'); const backBtn = document.getElementById('backBtn');
+  const levelEl = document.getElementById('level'); const timerEl = document.getElementById('timer'); const menu = document.getElementById('menu');
+  const startBtn = document.getElementById('startBtn'); const resetBtn = document.getElementById('resetBtn'); const popup = document.getElementById('popup'); const popupTitle = document.getElementById('popupTitle'); const popupBody = document.getElementById('popupBody'); const popupClose = document.getElementById('popupClose');
+  const showScoresBtn = document.getElementById('showScoresBtn'); const scoresList = document.getElementById('scoresList'); const muteBtn = document.getElementById('muteBtn');
+  const bottomButtons = document.getElementById('bottomButtons');
+
+  // =================== GAME STATE ===================
+  let score=0; let health=100; let gameOver=false; let level=1; let timeLeft=60; let monsterSpeed=6; let coinCount=12;
+  let bossHealth = 200;
+
+  function updateScore(n){ score += n; scoreEl.textContent = "Điểm: "+score; }
+  function updateHealth(n){ health = Math.max(0, Math.min(100, health+n)); healthFill.style.width = health+"%"; if (health<=0 && !gameOver){ endGame(false, "💀 M đã gục ngã trước Waguri!"); explodePlayer(); } }
+
+  function sphereCollision(aPos,aR,bPos,bR){ const dx=aPos.x-bPos.x, dy=aPos.y-bPos.y, dz=aPos.z-bPos.z; const dist2 = dx*dx+dy*dy+dz*dz; const r=aR+bR; return dist2 <= r*r; }
+
+  // camera follow
+  const camOffset = new THREE.Vector3(0,6,12); const camTarget = new THREE.Vector3();
+
+  // movement
+  let velocity = new THREE.Vector3(); const baseSpeed = 8; const damping = 8; let speedMultiplier = 1;
+
+  // timer tick
+  let lastTick = performance.now();
+  function tickTimer(){ if (paused || gameOver) return; const now = performance.now(); if (now - lastTick >= 1000){ timeLeft = Math.max(0, timeLeft-1); timerEl.textContent = "Time: "+timeLeft; lastTick = now; if (timeLeft<=0){ endGame(false, "⏳ Hết giờ! Bạn thua"); } } }
+
+  // dash
+  function doDash(){ if (!dashAvailable || paused || gameOver) return; dashAvailable=false; speedMultiplier = 3; playSound("dash"); setTimeout(()=>{ speedMultiplier=1; setTimeout(()=>{ dashAvailable=true; },1200); },180); }
+
+  // =================== WORLD INIT ===================
+  function initWorld(){
+    // clear arrays
+    traps.forEach(t=>scene.remove(t)); traps.length=0;
+    powerUps.forEach(p=>scene.remove(p)); powerUps.length=0;
+    monsters.forEach(m=>scene.remove(m)); monsters.length=0;
+    coins.forEach(c=>scene.remove(c)); coins.length=0;
+    if (boss){ scene.remove(boss); boss=null; }
+
+    spawnTraps(2 + Math.floor(level*1.5), 30 + level*2);
+    spawnCoins(coinCount + level*2, 30 + level*2);
+    spawnMonsters(1 + Math.floor(level*1.2), 30 + level*2);
+    for(let i=0;i<Math.min(3, level);i++){ spawnPowerUp(new THREE.Vector3((Math.random()-0.5)*(30+level*2),0,(Math.random()-0.5)*(30+level*2)), Math.random()>0.5?"heal":"speed"); }
+    if (level>=5) { spawnBoss(30 + level*2); bossHealth = 150 + level*60; }
+  }
+
+  // =================== ANIMATION LOOP ===================
+  const clock = new THREE.Clock();
+  let animating = false; // tránh gọi animate nhiều lần
+
+  function animate(){
+    if (animating) return; // nếu đang chạy thì không bắt đầu lại
+    animating = true;
+
+    function loop(){
+      if (paused){ renderer.render(scene,camera); requestAnimationFrame(loop); return; }
+      if (gameOver){ animating = false; return; }
+      const dt = Math.min(0.05, clock.getDelta());
+      tickTimer();
+
+      // input movement
+      const forward = (keys.w||keys.ArrowUp)?1:((keys.s||keys.ArrowDown)?-1:0);
+      const sideways = (keys.d||keys.ArrowRight)?1:((keys.a||keys.ArrowLeft)?-1:0);
+      const camDir = new THREE.Vector3(); camera.getWorldDirection(camDir); camDir.y=0; camDir.normalize();
+      const rightDir = new THREE.Vector3().crossVectors(camDir,new THREE.Vector3(0,1,0)).normalize();
+      const moveDir = new THREE.Vector3(); moveDir.addScaledVector(camDir, forward); moveDir.addScaledVector(rightDir, sideways);
+      if (moveDir.lengthSq()>0) moveDir.normalize();
+      const desired = moveDir.multiplyScalar(baseSpeed*speedMultiplier);
+      velocity.lerp(desired, 1 - Math.exp(-damping*dt));
+      const nextPos = player.position.clone().addScaledVector(velocity,dt);
+
+      // NOTE: traps DO NOT block movement (không chặn đường). Player luôn di chuyển tới nextPos.
+      player.position.copy(nextPos);
+
+      // coins
+      for(const coin of coins){ if (!coin.userData.collected && sphereCollision(player.position,playerRadius,coin.position,0.5)){ coin.userData.collected=true; scene.remove(coin); updateScore(10); playSound("coin"); }
+        if (!coin.userData.collected) coin.rotation.z = performance.now()*0.001*2;
+      }
+
+      // powerups
+      for(const p of powerUps.slice()){ if (sphereCollision(player.position,playerRadius,p.position,0.6)){ const t=p.userData.type; if (t==='heal'){ updateHealth(30); showPopup('Power-up','+30 máu'); } else { speedMultiplier=1.8; showPopup('Power-up','Tăng tốc 5s'); setTimeout(()=>{ speedMultiplier = 1; },5000); } scene.remove(p); powerUps = powerUps.filter(x=>x!==p); playSound("coin"); }}
+
+      // traps (slowdown)
+      for(const t of traps){
+        if (sphereCollision(player.position, playerRadius, t.position, 0.9)){
+          if (!t.userData.triggered){
+            t.userData.triggered = true;
+            showPopup('Bẫy!', 'Bạn bị làm chậm 3s');
+            const prevSpeed = speedMultiplier;
+            speedMultiplier = Math.min(speedMultiplier, 0.4);
+            playSound('hit');
+            // nhỏ hiệu ứng phát sáng
+            const oldEm = t.material.emissive ? t.material.emissive.clone() : null;
+            if (t.material.emissive) t.material.emissive.setHex(0x441111);
+            setTimeout(()=>{
+              // restore
+              if (t.material.emissive && oldEm) t.material.emissive.copy(oldEm);
+              speedMultiplier = 1; // trả về bình thường (nếu khác buff đang chạy thì buff sẽ reset)
+              t.userData.triggered = false;
+            }, t.userData.cooldown);
+          }
+        }
+      }
+
+      // monster AI
+      for(const m of monsters){ const dirv = new THREE.Vector3().subVectors(player.position, m.position); dirv.y=0; if (dirv.lengthSq()>0.01) dirv.normalize(); m.position.addScaledVector(dirv, dt*monsterSpeed);
+        if (sphereCollision(player.position, playerRadius, m.position, 0.8)){ updateHealth(-18*dt); playSound("hit"); }
+      }
+
+      // boss AI
+      if (boss){ const dirv = new THREE.Vector3().subVectors(player.position, boss.position); dirv.y=0; if (dirv.lengthSq()>0.01) dirv.normalize(); boss.position.addScaledVector(dirv, dt*(monsterSpeed*0.7)); if (sphereCollision(player.position, playerRadius, boss.position, 2.4)){ updateHealth(-35*dt); playSound("hit"); } }
+
+      // camera
+      camTarget.copy(player.position); const desiredCam = player.position.clone().add(camOffset); camera.position.lerp(desiredCam,0.12); camera.lookAt(camTarget);
+
+      renderer.render(scene,camera);
+      requestAnimationFrame(loop);
+    }
+
+    // reset clock delta baseline
+    clock.getDelta();
+    lastTick = performance.now();
+    requestAnimationFrame(loop);
+  }
+
+  // =================== LEVEL PROGRESSION ===================
+  function checkLevelComplete(){ const remaining = coins.filter(c=>!c.userData.collected).length; if (remaining===0 && !gameOver){ level++; levelEl.textContent = 'Level: '+level; monsterSpeed += 0.9; coinCount += 2; timeLeft = 60 + Math.max(0,60 - level*2); showPopup('Level up','Bạn đã lên Level '+level); playSound("levelup"); initWorld(); } }
+  setInterval(()=>{ if (!paused && !gameOver){ checkLevelComplete(); } }, 800);
+
+  // =================== HELPERS ===================
+  function showPopup(title, body){ popupTitle.textContent = title; popupBody.textContent = body; popup.style.display='block'; setTimeout(()=>{ popup.style.display='none'; },1600); }
+  function explodePlayer(){ let scale=1, opacity=1; player.material.transparent=true; function anim(){ scale += 0.2; opacity -= 0.05; player.scale.set(scale,scale,scale); player.material.opacity = opacity; if (opacity>0) requestAnimationFrame(anim); else player.visible=false; } anim(); }
+
+  // =================== PAUSE / RESET / END ===================
+  function togglePause(){ paused = !paused; if (!paused) { clock.getDelta(); lastTick = performance.now(); menu.style.display='none'; messageEl.style.display='none'; bottomButtons.style.display='none'; } else { menu.style.display='block'; messageEl.style.display='block'; messageEl.textContent = '⏸ Tạm dừng'; } }
+
+  function endGame(won, msg){
+    gameOver=true; paused=true;
+    // show message
+    messageEl.style.display='block'; messageEl.textContent = msg;
+    // show bottom buttons
+    bottomButtons.style.display='block';
+    menu.style.display='none';
+    saveScore();
+    if (won) playSound("win"); else playSound("lose");
+    try { sounds.bg.pause(); } catch(e){}
+    // stop animate loop: animate loop will exit naturally because gameOver is true
+  }
+
+  function _hideEndUI(){
+    // Ẩn mọi UI dành cho end state
+    bottomButtons.style.display = 'none';
+    messageEl.style.display = 'none';
+    popup.style.display = 'none';
+    menu.style.display = 'none';
+  }
+
+  function resetGame(){
+    // 1) hide end UI ngay lập tức để tránh hiện lại
+    _hideEndUI();
+
+    // 2) remove objects from scene
+    traps.forEach(o=>scene.remove(o)); traps.length=0;
+    coins.forEach(c=>scene.remove(c)); coins.length=0;
+    monsters.forEach(m=>scene.remove(m)); monsters.length=0;
+    powerUps.forEach(p=>scene.remove(p)); powerUps.length=0;
+    if (boss){ scene.remove(boss); boss=null; }
+
+    // 3) reset player visual + state
+    player.visible=true; player.position.set(0,playerRadius,0); player.scale.set(1,1,1); player.material.opacity=1; player.material.transparent=false;
+
+    // 4) reset game variables
+    score=0; scoreEl.textContent='Điểm: 0';
+    health=100; healthFill.style.width='100%';
+    gameOver=false; paused=false;
+    level=1; levelEl.textContent='Level: 1';
+    timeLeft=60; timerEl.textContent='Time: '+timeLeft;
+    monsterSpeed=6; coinCount=12;
+    bossHealth = 200;
+
+    // 5) init world
+    initWorld();
+
+    // 6) start music if allowed
+    if (!muted) {
+      try { sounds.bg.currentTime = 0; sounds.bg.play(); } catch(e){}
+    }
+
+    // 7) ensure animation loop is running (avoid duplicates)
+    animating = false;
+    animate();
+  }
+
+  // =================== SCORE STORAGE ===================
+  function saveScore(){ try{ const scores = JSON.parse(localStorage.getItem('mini_game_scores')||'[]'); scores.push({score, level, date: new Date().toISOString()}); scores.sort((a,b)=>b.score-a.score); localStorage.setItem('mini_game_scores', JSON.stringify(scores.slice(0,10))); }catch(e){} }
+
+  // =================== UI EVENTS ===================
+  startBtn.addEventListener('click', ()=>{
+    // user gesture -> play audio
+    menu.style.display='none'; messageEl.style.display='none'; bottomButtons.style.display='none';
+    if (!muted) { try { sounds.bg.currentTime = 0; sounds.bg.play(); } catch(e){} }
+    resetGame();
+  });
+
+  resetBtn.addEventListener('click', resetGame);
+
+  playAgainBtn.addEventListener('click', ()=>{
+    // disable button briefly to avoid double-click issues
+    playAgainBtn.disabled = true;
+    setTimeout(()=>{ playAgainBtn.disabled = false; }, 600);
+    resetGame();
+  });
+
+  backBtn.addEventListener('click', ()=>{ // vẫn cho phép quay về trang
+    saveScore();
+    try { sounds.bg.pause(); } catch(e) {}
+    // chuyển trang (nếu không có trang trước, loop sẽ dừng)
+    window.location.href = '../index.html';
+  });
+
+  popupClose.addEventListener('click', ()=>{ popup.style.display='none'; });
+
+  showScoresBtn.addEventListener('click', ()=>{ scoresList.style.display = scoresList.style.display==='none'?'block':'none'; const scores = JSON.parse(localStorage.getItem('mini_game_scores')||'[]'); scoresList.innerHTML = '<strong>Bảng điểm</strong><br/>' + (scores.length? scores.map(s=>`<div style="padding:6px 0;border-bottom:1px dashed rgba(255,255,255,0.06)">${s.score} pts — L${s.level} — ${new Date(s.date).toLocaleString()}</div>`).join('') : '<div>Chưa có điểm</div>'); });
+
+  muteBtn.addEventListener('click', ()=>{
+    muted = !muted;
+    muteBtn.textContent = muted? 'Bật âm' : 'Tắt âm';
+    if (muted) {
+      try { Object.values(sounds).forEach(s=>s.pause()); } catch(e){}
+    } else {
+      try { sounds.bg.currentTime = 0; sounds.bg.play(); } catch(e){}
+    }
+    showPopup('Âm thanh', muted? 'Đã tắt' : 'Đã bật');
+  });
+
+  window.addEventListener('beforeunload', ()=>{ saveScore(); });
+
+  // auto spawn powerups over time
+  setInterval(()=>{ if (!paused && !gameOver){ const pos = new THREE.Vector3((Math.random()-0.5)*30,0,(Math.random()-0.5)*30); spawnPowerUp(pos, Math.random()>0.5? 'heal' : 'speed'); } }, 15000);
+
+  // small UI updater
+  setInterval(()=>{ timerEl.textContent = 'Time: '+timeLeft; scoreEl.textContent = 'Điểm: '+score; levelEl.textContent = 'Level: '+level; }, 300);
+
+  // begin paused with menu
+  paused=true; menu.style.display='block'; messageEl.style.display='none'; bottomButtons.style.display='none';
+
+  // resize handler
+  window.addEventListener('resize', ()=>{ camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+
+  // start initial render (no animation until start)
+  renderer.render(scene,camera);
+
+  </script>
+</body>
+</html>

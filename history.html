@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Lịch sử cập nhật - Vũ trụ</title>
+  <link rel="icon" type="image/png" href="conjday.png">
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{
+      font-family: 'Segoe UI', Roboto, sans-serif;
+      background:#000;
+      color:#eee;
+      min-height:100vh;
+      overflow:hidden;
+    }
+    canvas#bg{
+      position:fixed;
+      top:0;left:0;
+      width:100%;height:100%;
+      z-index:-1;
+    }
+    .container{
+      max-width:900px;
+      margin:0 auto;
+      padding:40px 20px;
+    }
+    h1{
+      text-align:center;
+      font-size:40px;
+      margin-bottom:30px;
+    }
+    .history{
+      display:grid;
+      grid-template-columns:200px 1fr;
+      gap:15px;
+      background:rgba(0,0,0,0.6);
+      padding:20px;
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,0.1);
+      box-shadow:0 0 20px rgba(255,255,255,0.05);
+    }
+    .date-pill, .entry, .head{
+      background:rgba(255,255,255,0.05);
+      padding:15px;
+      border-radius:8px;
+      border:1px solid rgba(255,255,255,0.1);
+    }
+    .head{font-weight:bold;text-align:center;background:rgba(255,255,255,0.1)}
+    .entry:hover{
+      background:rgba(255,255,255,0.15);
+      transition:0.3s;
+    }
+    @media(max-width:700px){
+      .history{grid-template-columns:1fr;}
+    }
+    
+    .back-btn{
+      display:inline-block;
+      margin:20px auto;
+      padding:12px 20px;
+      background:#111;
+      border:1px solid rgba(255,255,255,0.2);
+      border-radius:8px;
+      color:#fff;
+      font-size:16px;
+      cursor:pointer;
+      transition:0.3s;
+      text-align:center;
+    }
+    .back-btn:hover{
+      background:#222;
+      box-shadow:0 0 10px rgba(255,255,255,0.3);
+    }
+    .btn-wrapper{
+      text-align:center;
+      margin-bottom:20px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bg"></canvas>
+  <div class="container">
+    <h1>Lịch sử cập nhật trang web</h1>
+
+<div class="btn-wrapper">
+  <button class="back-btn" onclick="window.location.href='index.html'">Trở lại trang đầu tiên</button>
+</div>
+
+
+    <div class="history">
+      <div class="head">Ngày Tháng</div>
+      <div class="head">Nội dung cập nhật</div>
+
+      <div class="date-pill">30/8/2025</div>
+      <div class="entry">Giao diện chính,thông tin,hồ sơ người dùng</div>
+
+      <div class="date-pill">31/8/2025</div>
+      <div class="entry">Thêm âm thanh,video,tinh chỉnh lại gọn gàng</div>
+
+      <div class="date-pill">23/9/2025</div>
+      <div class="entry">Thêm lịch trình cá nhân,lịch sử cập nhật trang web</div>
+
+      <div class="date-pill">27/9/2025</div>
+      <div class="entry">Thêm trò chơi hứng tim cùng Tài</div>
+
+      <div class="date-pill">28/9/2025</div>
+      <div class="entry">"Escape from Waguri"</div>
+    </div>
+  </div>
+
+  <script>
+    const c=document.getElementById("bg");
+    const ctx=c.getContext("2d");
+    let W,H;
+    function resize(){W=c.width=innerWidth;H=c.height=innerHeight;}
+    resize();
+    window.addEventListener("resize",resize);
+
+    const stars=[];
+    for(let i=0;i<200;i++){
+      stars.push({x:Math.random()*W,y:Math.random()*H,z:Math.random()*W});
+    }
+
+    function draw(){
+      ctx.fillStyle="black";
+      ctx.fillRect(0,0,W,H);
+
+      for(let i=0;i<stars.length;i++){
+        let s=stars[i];
+        s.z-=2;
+        if(s.z<=0){s.x=Math.random()*W;s.y=Math.random()*H;s.z=W;}
+        let k=128/s.z;
+        let px=(s.x-W/2)*k+W/2;
+        let py=(s.y-H/2)*k+H/2;
+        ctx.fillStyle="white";
+        ctx.beginPath();
+        ctx.arc(px,py,1.2,0,Math.PI*2);
+        ctx.fill();
+      }
+      requestAnimationFrame(draw);
+    }
+    draw();
+  </script>
+</body>
+</html>

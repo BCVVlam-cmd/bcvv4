@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="vi">
+  
+
+<head>
+  <meta charset="UTF-8">
+  <title>Chú 3</title>
+  <link rel="icon" type="image/gif" href="sheep.gif">
+
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      font-family: sans-serif;
+    }
+
+    body {
+      display: flex;
+      background: #6fbf73;
+    }
+
+    .sidebar {
+      width: 250px;
+      background: #3e7047;
+      color: white;
+      padding: 20px;
+      box-sizing: border-box;
+      position: relative;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar h1 {
+      font-size: 22px;
+      margin-bottom: 15px;
+      text-align: center;
+    }
+
+    .info {
+      background: rgba(0,0,0,0.2);
+      padding: 10px;
+      margin-bottom: 20px;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    .menu {
+      flex-grow: 1;
+    }
+
+    .menu button {
+      display: block;
+      width: 100%;
+      margin: 8px 0;
+      padding: 10px;
+      background: #558a5e;
+      border: none;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      border-radius: 6px;
+      transition: background 0.3s;
+    }
+    .menu button:hover {
+      background: #3e7047;
+    }
+
+    .moss {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 80px;
+      background: url('https://i.ibb.co/WzyPjXc/moss.png') repeat-x;
+      background-size: contain;
+    }
+
+    .main-wrapper {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100%;
+    }
+
+    .main {
+      width: 85%;         
+      height: 80%;
+      border: 8px solid #38663f;
+      border-radius: 12px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      background: #7ed381;
+    }
+
+    .main img#display, 
+    .main video#display {
+      max-width: 95%;
+      max-height: 95%;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.4);
+      object-fit: contain;
+    }
+
+    .frog {
+      position: absolute;
+      width: 130px;
+    }
+    .frog.top {
+      top: -20px;
+      right: -20px;
+    }
+    .frog.bottom {
+      bottom: -20px;
+      left: -20px;
+    }
+
+    .back-btn {
+      position: fixed;
+      top: 15px;
+      right: 15px;
+      background: #38663f;
+      color: white;
+      padding: 10px 15px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: bold;
+      font-size: 14px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+      transition: background 0.3s;
+      z-index: 999;
+    }
+    .back-btn:hover {
+      background: #2b4d30;
+    }
+  </style>
+</head>
+<body>
+  
+  <a href="index.html" class="back-btn">⮌ Quay lại</a>
+
+
+  <div class="sidebar">
+    <h1>Vẽ cùng chú 3</h1>
+    <div class="info">
+      <p>Xin chào mọi người,xem ảnh chú 3 vẽ tại đây</p>
+    </div>
+    <div class="menu">
+      <button onclick="showImage('anhechve/ech1.jpg')">Ảnh 1</button>
+      <button onclick="showImage('anhechve/ech2.jpg')">Ảnh 2</button>
+      <button onclick="showImage('anhechve/ech3.jpg')">Ảnh 3</button>
+      <button onclick="showImage('anhechve/ech4.jpg')">Ảnh 4</button>
+      <button onclick="showImage('anhechve/ech5.png')">Ảnh 5</button>
+      <button onclick="showImage('anhechve/ech6.jpg')">Ảnh 6</button>
+    </div>
+    <div class="moss"></div>
+  </div>
+
+ 
+  <div class="main-wrapper">
+    <div class="main">
+     
+      <video id="display" width="800" height="500" controls autoplay loop>
+        <source src="chuongreze.mp4" type="video/mp4">
+      </video>
+
+      
+      <img class="frog top" src="echcute1.png" alt="frog">
+      <img class="frog bottom" src="echcute2.png" alt="frog">
+    </div>
+  </div>
+
+  <script>
+    function showImage(src) {
+      const main = document.querySelector('.main');
+      const display = document.getElementById('display');
+
+     
+      if (display.tagName.toLowerCase() === 'video') {
+        const img = document.createElement('img');
+        img.id = 'display';
+        img.src = src;
+        img.alt = "Ảnh hiển thị";
+        img.style.maxWidth = "95%";
+        img.style.maxHeight = "95%";
+        img.style.borderRadius = "8px";
+        img.style.boxShadow = "0 0 10px rgba(0,0,0,0.4)";
+        img.style.objectFit = "contain";
+
+        main.replaceChild(img, display);
+      } else {
+       
+        display.src = src;
+      }
+    }
+  </script>
+</body>
+</html>

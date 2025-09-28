@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Hứng Tim Cùng Tài Nguyễn</title>
+  <link rel="icon" type="image/png" href="../conjday.png">
+  <!--
+  Font 
+  -->
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    body { 
+      text-align: center; 
+      font-family: 'Baloo 2', cursive; 
+      background: pink; 
+    }
+#game {
+  width: 600px;
+  height: 500px;
+  border: 2px solid black;
+  margin: 20px auto 5px auto;
+  position: relative;
+  overflow: hidden;
+  background: url("yennen.jpg") no-repeat center center;
+  background-size: cover; 
+}
+
+    #player {
+      width: 80px; height: 80px;
+      position: absolute; bottom: 10px; left: 275px;
+      background: url("taicute.png") no-repeat center/contain;
+    }
+.heart {
+  width: 60px;   
+  height: 60px;
+  position: absolute;
+  top: 0;
+  background: url("timyeu.png") no-repeat center/contain;
+}
+
+
+.bomb {
+  width: 30px;
+  height: 30px;
+  position: absolute;
+  top: 0;
+  font-size: 24px;     
+  font-weight: bold;
+  color: rgb(250, 250, 250);          
+  text-align: center;
+  line-height: 30px;    
+}
+
+
+    
+    #infoBar {
+      width: 600px;
+      margin: auto;
+      border: 2px solid black;
+      background: #fff;
+      padding: 5px;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      font-size: 18px;
+    }
+    #infoBar span {
+      color: pink;
+      -webkit-text-stroke: 1px black;
+      font-weight: 600;
+      
+
+    }
+    #redeemBtn {
+      font-size: 14px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 2px solid black;
+      background: pink;
+      -webkit-text-stroke: 0.5px black;
+      cursor: pointer;
+    }
+
+    #controls { margin-top: 10px; }
+    #controls button {
+      font-size: 14px;
+      padding: 6px 12px;
+      margin: 5px;
+      border-radius: 8px;
+      border: 2px solid black;
+      background: pink;
+      -webkit-text-stroke: 0.5px black;
+      cursor: pointer;
+    }
+
+   
+    #rewardPopup {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.7);
+      justify-content: center; align-items: center;
+    }
+#rewardContent {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  width: 500px;
+  max-height: 80vh;
+  overflow-y: auto;
+  text-align: center;
+}
+
+#rewardContent .gift {
+  display: inline-block;
+  width: 45%;     
+  box-sizing: border-box;
+}
+
+    .gift {
+      margin: 10px;
+      padding: 10px;
+      border: 2px solid pink;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .gift:hover {
+      background: pink;
+      color: white;
+    }
+    .gift img {
+      width: 80px;
+      height: 80px;
+      display: block;
+      margin: 5px auto;
+    }
+    #closePopup {
+      margin-top: 15px;
+      padding: 6px 12px;
+      background: pink;
+      border: 2px solid black;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: 'Baloo 2', cursive;
+    }
+
+    
+    #rewardImage {
+      margin-top: 10px;
+      max-width: 100%;
+      border: 2px solid pink;
+      border-radius: 10px;
+      display: none;
+    }
+    #musicBtn {
+  font-size: 14px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 2px solid black;
+  background: pink;
+  -webkit-text-stroke: 0.5px black;
+  cursor: pointer;
+}
+
+#imagePopup {
+  display: none;
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0,0,0,0.8);
+  justify-content: center; align-items: center;
+  z-index: 9999;
+}
+#imageContent {
+  background: white;
+  padding: 10px;
+  border-radius: 12px;
+  text-align: center;
+}
+#bigImage {
+  max-width: 90vw;
+  max-height: 80vh;
+  border-radius: 10px;
+  border: 3px solid pink;
+}
+#closeImagePopup {
+  margin-top: 10px;
+  padding: 6px 12px;
+  background: pink;
+  border: 2px solid black;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+#loadingScreen {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: pink;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999; 
+  font-family: 'Baloo 2', cursive;
+  font-size: 22px;
+  color: white;
+  -webkit-text-stroke: 1px black;
+}
+
+
+.loader {
+  font-size: 48px;
+  animation: spin 1s linear infinite;
+  margin-bottom: 15px;
+}
+#loadingScreen {
+  transition: opacity 1s ease; 
+}
+
+@keyframes spin {
+  0% { transform: rotate(0); }
+  100% { transform: rotate(360deg); }
+}
+
+#rulePopup {
+  display: none;
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0,0,0,0.7);
+  justify-content: center; align-items: center;
+  z-index: 9999;
+}
+#ruleContent {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  width: 400px;
+  text-align: center;
+  font-family: 'Baloo 2', cursive;
+}
+#ruleContent h3 {
+  margin-bottom: 15px;
+}
+#closeRulePopup {
+  margin-top: 15px;
+  padding: 6px 12px;
+  background: pink;
+  border: 2px solid black;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+#backBtn {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  font-size: 14px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 2px solid black;
+  background: pink;
+  -webkit-text-stroke: 0.5px black;
+  cursor: pointer;
+  z-index: 10000;
+}
+</style>
+
+  
+</head>
+<body>
+  <h2>Game Hứng Tim Cùng Tài 💖</h2>
+  <button id="backBtn">🔙 Quay lại</button>
+<!-- 
+  loading screen 
+ -->
+<div id="loadingScreen">
+  <div class="loader">💖</div>
+  <p>Đang tải game...</p>
+</div>
+
+  <!--
+ Show ảnh quà khi đổi thành công
+    -->
+<div id="imagePopup">
+  <div id="imageContent">
+    <img id="bigImage" src="" alt="Ảnh quà to">
+    <button id="closeImagePopup">Đóng</button>
+  </div>
+</div>
+<!-- 
+luật chơi 
+-->
+<div id="rulePopup">
+  <div id="ruleContent">
+ <h3>📜 Luật chơi</h3>
+    <p>➡️ Di chuyển sang trái/phải để bắt các trái tim 💖</p>
+    <p>➡️ Mỗi trái tim được 10 điểm</p>
+    <p>➡️ Tránh các lời chia tay 💔</p>
+    <p>➡️ Mất 3 mạng thì phải gì ạ,PHẢI CHỊU!</p>
+     <p>➡️ ở PC thì giữ nút sang trái phải sẽ đi nhanh,còn mobile phải click</p>
+     <p>➡️ Hitbox đã được cải thiện (chắc thế)</p>
+      <p>➡️ mobile thì zoom to ra chơi nhé:></p>
+      <p>Ghi chú:bé Yến rất cute nên người chơi sau khi đổi thưởng sẽ thấy "WoW" còn đối với tài thì đây là sự "đau khổ"</p>
+    <button id="closeRulePopup">Đóng</button>
+  </div>
+</div>
+
+  <!-- 
+ thông tin 
+-->
+<div id="infoBar">
+  <span id="scoreBoard">Điểm: 0</span>
+  <span id="livesBoard">Mạng: 3</span>
+  <button id="redeemBtn">🎁 Đổi quà</button>
+  <button id="ruleBtn">📜 Luật chơi</button>
+
+  <button id="musicBtn">🔊 Nhạc</button> <!--
+   nhạc
+    -->
+</div>
+
+<!--
+nhạc 
+-->
+<audio id="bgMusic" loop>
+  <source src="dieuchuanoi.mp3" type="audio/mpeg">
+</audio>
+
+</audio>
+
+  
+  <div id="game">
+    <div id="player"></div>
+  </div>
+
+ 
+
+  <p>Dùng phím ◀️ ▶️ hoặc nút bên dưới để di chuyển</p>
+
+</div>
+  <!-- 
+nút điều khiển 
+   -->
+  <div id="controls">
+    <button onclick="moveLeft()">◀️</button>
+    <button onclick="moveRight()">▶️</button>
+  </div>
+
+  <!-- 
+   đổi quà
+   -->
+  <div id="rewardPopup">
+    <div id="rewardContent">
+      <h3>🎁 Đổi quà</h3>
+      <div class="gift" onclick="redeem(30, 'yen1.jpg')">
+        30 điểm = Ảnh 1
+        <img src="hopqua1.png" alt="Quà 1">
+      </div>
+      <div class="gift" onclick="redeem(50, 'yen2.jpg')">
+        50 điểm = Ảnh 2
+        <img src="hopqua1.png" alt="Quà 2">
+      </div>
+      <div class="gift" onclick="redeem(70, 'yen3.jpg')">
+        70 điểm = Ảnh 3
+        <img src="hopqua1.png" alt="Quà 3">
+      </div>
+            <div class="gift" onclick="redeem(90, 'yen4.jpg')">
+        90 điểm = Ảnh 4
+        <img src="hopqua1.png" alt="Quà 4">
+      </div>
+            <div class="gift" onclick="redeem(120, 'yen5.jpg')">
+        120 điểm = Ảnh 5
+        <img src="hopqua1.png" alt="Quà 5">
+      </div>
+                 <div class="gift" onclick="redeem(500, 'nam.jpg')">
+        500 điểm = Ảnh 6
+        <img src="hopqua1.png" alt="Quà 6">
+      </div>
+      
+      <img id="rewardImage" src="" alt="Ảnh quà">
+      <button id="closePopup">Đóng</button>
+    </div>
+  </div>
+
+  <script>
+    const game = document.getElementById("game");
+    const player = document.getElementById("player");
+    const scoreBoard = document.getElementById("scoreBoard");
+    const livesBoard = document.getElementById("livesBoard");
+    const redeemBtn = document.getElementById("redeemBtn");
+    const rewardPopup = document.getElementById("rewardPopup");
+    const closePopup = document.getElementById("closePopup");
+    const rewardImage = document.getElementById("rewardImage");
+
+    let playerX = 275;
+    let enemies = [];
+    let score = 0;
+    let lives = 3;
+    let paused = false;
+
+ 
+    document.addEventListener("keydown", e => {
+      if (e.key === "ArrowLeft") moveLeft();
+      if (e.key === "ArrowRight") moveRight();
+    });
+
+   
+    function moveLeft() {
+      if (!paused && playerX > 0) playerX -= 30;
+      player.style.left = playerX + "px";
+    }
+    function moveRight() {
+      if (!paused && playerX < 550) playerX += 30;
+      player.style.left = playerX + "px";
+    }
+
+   
+function createEnemy() {
+  if (paused) return;
+  const enemy = document.createElement("div");
+
+  if (Math.random() < 0.5) {
+    enemy.classList.add("heart");
+    enemy.dataset.type = "heart";
+  } else {
+    enemy.classList.add("bomb");
+    enemy.dataset.type = "bomb";
+
+   
+    const letters = ["Chia tay đi!","Hài à", "Đồ tồi", "Anh chưa bao giờ nói thật", "Anh cút đi", "Đồ nói dối", "Biến đi", "Mình dừng lại đi", "Em ghét người nói dối","Em ghét Tài","Đi net mà nói dối"];
+    const randomLetter = letters[Math.floor(Math.random() * letters.length)];
+
+    enemy.innerText = randomLetter; 
+    enemy.style.color = "black";  
+    enemy.style.fontWeight = "bold";
+    enemy.style.fontSize = "20px";
+    enemy.style.textAlign = "center";
+    enemy.style.lineHeight = "30px"; 
+  }
+
+  enemy.style.left = Math.floor(Math.random() * 19) * 30 + "px";
+  game.appendChild(enemy);
+  enemies.push(enemy);
+}
+
+
+    
+    function update() {
+      if (paused) return;
+
+      for (let i = 0; i < enemies.length; i++) {
+        let e = enemies[i];
+        let top = parseInt(e.style.top || 0);
+        top += 5;
+        e.style.top = top + "px";
+
+        let enemyX = parseInt(e.style.left);
+        let enemyY = top;
+
+       
+        if (
+          enemyY + 30 >= 450 && enemyY <= 500 && 
+          enemyX + 30 > playerX && enemyX < playerX + 50
+        ) {
+          if (e.dataset.type === "heart") {
+            score += 10;
+            scoreBoard.textContent = "Điểm: " + score;
+          } else if (e.dataset.type === "bomb") {
+            lives -= 1;
+            livesBoard.textContent = "Mạng: " + lives;
+            if (lives <= 0) {
+              alert("💥 Game Over! Điểm của bạn: " + score);
+              window.location.reload();
+            }
+          }
+          e.remove();
+          enemies.splice(i, 1);
+          i--;
+          continue;
+        }
+
+       
+        if (top > 500) {
+          e.remove();
+          enemies.splice(i, 1);
+          i--;
+        }
+      }
+    }
+
+    
+    redeemBtn.addEventListener("click", () => {
+      paused = true;
+      rewardPopup.style.display = "flex";
+      rewardImage.style.display = "none";
+    });
+
+    closePopup.addEventListener("click", () => {
+      rewardPopup.style.display = "none";
+      paused = false;
+    });
+
+    function redeem(cost, imgUrl) {
+      if (score >= cost) {
+        score -= cost;
+        scoreBoard.textContent = "Điểm: " + score;
+        rewardImage.src = imgUrl;
+        rewardImage.style.display = "block";
+      } else {
+        alert("❌ Bạn chưa đủ điểm để đổi quà này.");
+      }
+    }
+
+    setInterval(update, 50);
+    setInterval(createEnemy, 1000);
+  </script>
+  <script>
+    const musicBtn = document.getElementById("musicBtn");
+const bgMusic = document.getElementById("bgMusic");
+let musicOn = false;
+
+musicBtn.addEventListener("click", () => {
+  if (musicOn) {
+    bgMusic.pause();
+    musicBtn.textContent = "🔇 Nhạc";
+  } else {
+    bgMusic.play();
+    musicBtn.textContent = "🔊 Nhạc";
+  }
+  musicOn = !musicOn;
+});
+
+  </script>
+  <script>
+    function redeem(cost, imgUrl) {
+  if (score >= cost) {
+    score -= cost;
+    scoreBoard.textContent = "Điểm: " + score;
+
+
+    document.getElementById("bigImage").src = imgUrl;
+    document.getElementById("imagePopup").style.display = "flex";
+
+  } else {
+    alert("❌ chưa đủ điểm bé ơi");
+  }
+}
+
+
+document.getElementById("closeImagePopup").addEventListener("click", () => {
+  document.getElementById("imagePopup").style.display = "none";
+});
+
+  </script>
+  <script>
+window.addEventListener("load", () => {
+  const loadingScreen = document.getElementById("loadingScreen");
+
+ 
+  setTimeout(() => {
+    loadingScreen.style.opacity = "0"; 
+    setTimeout(() => {
+      loadingScreen.style.display = "none"; 
+    }, 1000); 
+  }, 2000); 
+});
+
+  </script>
+  <script>
+   
+rewardPopup.addEventListener("click", (e) => {
+  if (e.target === rewardPopup) { 
+    rewardPopup.style.display = "none";
+    paused = false;
+  }
+});
+const ruleBtn = document.getElementById("ruleBtn");
+const rulePopup = document.getElementById("rulePopup");
+const closeRulePopup = document.getElementById("closeRulePopup");
+
+ruleBtn.addEventListener("click", () => {
+  paused = true;
+  rulePopup.style.display = "flex";
+});
+
+closeRulePopup.addEventListener("click", () => {
+  rulePopup.style.display = "none";
+  paused = false;
+});
+
+
+rulePopup.addEventListener("click", (e) => {
+  if (e.target === rulePopup) {
+    rulePopup.style.display = "none";
+    paused = false;
+  }
+});
+
+  </script>
+  <script>
+ const backBtn = document.getElementById("backBtn");
+backBtn.addEventListener("click", () => {
+  window.location.href = "../index.html"; 
+});
+
+</script>
+</html>
